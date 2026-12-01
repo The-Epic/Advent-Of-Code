@@ -1,10 +1,10 @@
-import days.Day
+import days.*
 import xyz.epicebic.aoc.util.readResourceLines
 import kotlin.time.measureTimedValue
 
 fun main(args: Array<String>) {
     val days = listOf<Day>(
-
+        Day1(),
     )
 
     if (args.isNotEmpty() && args[0] == "single") {

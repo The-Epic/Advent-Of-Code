@@ -1,0 +1,18 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_size = 2
+indent_style = space
+insert_final_newline = false
+max_line_length = 160
+tab_width = 2
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+insert_final_newline = true
+ktlint_standard_final-newline = enabled
+ktlint_standard_no-wildcard-imports = enabled
+ij_kotlin_name_count_to_use_star_import = 999
+ij_kotlin_packages_to_use_import_on_demand  = 999
