@@ -19,7 +19,7 @@ open class NewDay : DefaultTask() {
 
     @get:Input
     @set:Option(option = "year", description = "The days year")
-    var year: String = "2025"
+    var year: String = "2026"
 
     @get:Input
     @set:Option(option = "day", description = "The day to create")
