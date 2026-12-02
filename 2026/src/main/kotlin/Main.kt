@@ -4,6 +4,7 @@ import kotlin.time.measureTimedValue
 
 fun main(args: Array<String>) {
     val days = listOf<Day>(
+        Day2(),
         Day1(),
     )
 
