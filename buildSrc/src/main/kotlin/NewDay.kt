@@ -17,67 +17,66 @@ import kotlin.io.path.writeLines
 
 open class NewDay : DefaultTask() {
 
-    @get:Input
-    @set:Option(option = "year", description = "The days year")
-    var year: String = "2026"
+  @get:Input
+  @set:Option(option = "year", description = "The days year")
+  var year: String = "2026"
 
-    @get:Input
-    @set:Option(option = "day", description = "The day to create")
-    var day: String = "1"
+  @get:Input
+  @set:Option(option = "day", description = "The day to create")
+  var day: String = "1"
 
-    @TaskAction
-    fun run() {
-        val parentDir = project.projectDir.toPath()
+  @TaskAction
+  fun run() {
+    val parentDir = project.projectDir.toPath()
 
+    val yearDir = parentDir.resolve(year)
+    val pkg = yearDir.resolve("src/main")
 
-        val yearDir = parentDir.resolve(year)
-        val pkg = yearDir.resolve("src/main")
+    val daysPkg = pkg.resolve("kotlin/days")
+    val inputFile = pkg.resolve("resources/input-$day.txt")
+    if (daysPkg.notExists()) daysPkg.createDirectories()
+    if (inputFile.parent.notExists()) inputFile.parent.createDirectories()
 
-        val daysPkg = pkg.resolve("kotlin/days")
-        val inputFile = pkg.resolve("resources/input-$day.txt")
-        if (daysPkg.notExists()) daysPkg.createDirectories()
-        if (inputFile.parent.notExists()) inputFile.parent.createDirectories()
+    downloadInput(inputFile)
 
-        downloadInput(inputFile)
-
-        val dayFile = daysPkg.resolve("Day$day.kt")
-        dayFile.outputStream().use { output ->
-            Thread.currentThread().contextClassLoader.getResourceAsStream("Day_.kt")!!.copyTo(output)
-        }
-
-        val modified = dayFile.readLines().toMutableList()
-        modified[2] = modified[2].replace("_", day)
-        dayFile.writeLines(modified)
-
-        addGit(dayFile)
-        updateMain(pkg.resolve("kotlin/Main.kt"))
-
-        println("Created $year/$day")
+    val dayFile = daysPkg.resolve("Day$day.kt")
+    dayFile.outputStream().use { output ->
+      Thread.currentThread().contextClassLoader.getResourceAsStream("Day_.kt")!!.copyTo(output)
     }
 
-    private fun downloadInput(output: Path) {
-        val client = HttpClient.newHttpClient()
-        client.send(
-            HttpRequest.newBuilder(URI("https://adventofcode.com/$year/day/$day/input")).GET()
-                .headers(
-                    "Cookie",
-                    "session=${System.getenv("AOC_SESSION")}"
-                )
-                .build(),
-            HttpResponse.BodyHandlers.ofFile(output)
+    val modified = dayFile.readLines().toMutableList()
+    modified[2] = modified[2].replace("_", day)
+    dayFile.writeLines(modified)
+
+    addGit(dayFile)
+    updateMain(pkg.resolve("kotlin/Main.kt"))
+
+    println("Created $year/$day")
+  }
+
+  private fun downloadInput(output: Path) {
+    val client = HttpClient.newHttpClient()
+    client.send(
+      HttpRequest.newBuilder(URI("https://adventofcode.com/$year/day/$day/input")).GET()
+        .headers(
+          "Cookie",
+          "session=${System.getenv("AOC_SESSION")}"
         )
-    }
+        .build(),
+      HttpResponse.BodyHandlers.ofFile(output)
+    )
+  }
 
-    private fun addGit(day: Path) {
-        val projectDir = project.projectDir.toPath()
-        val builder = ProcessBuilder("git", "add", projectDir.relativize(day).pathString)
-        builder.directory(projectDir.toFile())
-        builder.start().waitFor()
-    }
+  private fun addGit(day: Path) {
+    val projectDir = project.projectDir.toPath()
+    val builder = ProcessBuilder("git", "add", projectDir.relativize(day).pathString)
+    builder.directory(projectDir.toFile())
+    builder.start().waitFor()
+  }
 
-    private fun updateMain(main: Path) {
-        val modified = main.readLines().toMutableList()
-        modified.add(6, "        Day$day(),")
-        main.writeLines(modified)
-    }
+  private fun updateMain(main: Path) {
+    val modified = main.readLines().toMutableList()
+    modified.add(6, "        Day$day(),")
+    main.writeLines(modified)
+  }
 }
