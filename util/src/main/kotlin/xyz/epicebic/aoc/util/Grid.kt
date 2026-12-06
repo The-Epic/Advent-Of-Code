@@ -58,8 +58,8 @@ class Grid<T : Comparable<T>>(val rows: Int, val cols: Int, var currentRow: Int,
     }
 
     fun locateFirst(value: T): GridPoint {
-        for (row in 0..rows) {
-            for (col in 0..cols) {
+        for (row in 0 until rows) {
+            for (col in 0 until cols) {
                 if(look(row, col) == value) return GridPoint(row, col)
             }
         }
@@ -164,4 +164,6 @@ data class GridPoint(val x: Int, val y: Int) : Comparable<GridPoint> {
     fun area(other: GridPoint): Long {
         return (abs((other.x - this.x)) + 1).toLong() * (abs(other.y - this.y) + 1).toLong()
     }
+
+  fun toCoordinateString(): String = "$x,$y"
 }
